@@ -225,6 +225,7 @@ def test_target_model_defaults_preserve_context_and_output_semantics():
 @pytest.mark.parametrize(
     ("model", "max_output_tokens"),
     [
+        ("MiniMax-M4", 262_145),
         ("MiniMax-M3.1-Flash", 524_289),
         ("MiniMax-M3", 524_289),
         ("MiniMax-M2.7", 204_801),
@@ -289,18 +290,20 @@ def http_requests(monkeypatch):
 
 @pytest.mark.parametrize("api_uri", list(minimax_module.API_URIS))
 @pytest.mark.parametrize("effort", ["", "low", "medium", "high", "xhigh", "max"])
-def test_flash_serialized_request(api_uri, effort, http_requests):
+@pytest.mark.parametrize("model,limit", [("MiniMax-M4", 262_144), ("MiniMax-M3.1-Flash", 524_288)])
+def test_always_on_serialized_request(api_uri, effort, model, limit, http_requests):
     provider = minimax_module.minimax(
         MINIMAX_API_KEY="test-key",
         MINIMAX_API_URI=api_uri,
+        MINIMAX_MODEL=model,
         MINIMAX_REASONING_EFFORT=effort,
         MINIMAX_THINKING="adaptive",
-        MINIMAX_MAX_OUTPUT_TOKENS=524_288,
+        MINIMAX_MAX_OUTPUT_TOKENS=limit,
     )
     assert asyncio.run(provider.generate_response_command("Hello")) == "ready"
     request = http_requests[0]
     payload = json.loads(request.body)
-    assert payload["model"] == "MiniMax-M3.1-Flash"
+    assert payload["model"] == model
     assert payload["thinking"] == {"type": "adaptive"}
     assert "service_tier" not in payload
     assert "reasoning_split" not in payload
@@ -310,12 +313,12 @@ def test_flash_serialized_request(api_uri, effort, http_requests):
         "/v1/messages" if anthropic else "/chat/completions"
     )
     if anthropic:
-        assert payload["max_tokens"] == 524_288
+        assert payload["max_tokens"] == limit
         assert "reasoning_effort" not in payload
         assert payload.get("output_config") == ({"effort": effort} if effort else None)
         assert request.headers["x-api-key"] == "test-key"
     else:
-        assert payload["max_completion_tokens"] == 524_288
+        assert payload["max_completion_tokens"] == limit
         assert "output_config" not in payload
         assert payload.get("reasoning_effort") == (effort or None)
         assert request.headers["Authorization"] == "Bearer test-key"
@@ -362,7 +365,7 @@ def test_explicit_models_and_custom_endpoints_are_preserved(model, base, http_re
 
 
 @pytest.mark.parametrize("api_uri", list(minimax_module.API_URIS))
-@pytest.mark.parametrize("model", ["MiniMax-M3.1-Flash", "MiniMax-M3"])
+@pytest.mark.parametrize("model", ["MiniMax-M4", "MiniMax-M3.1-Flash", "MiniMax-M3"])
 def test_serialized_multimodal_payload_is_preserved(api_uri, model, http_requests):
     provider = minimax_module.minimax(
         MINIMAX_API_KEY="test-key", MINIMAX_API_URI=api_uri, MINIMAX_MODEL=model
