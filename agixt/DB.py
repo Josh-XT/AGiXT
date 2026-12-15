@@ -7339,7 +7339,7 @@ SERVER_CONFIG_DEFINITIONS = [
     {
         "name": "ATLASCLOUD_API_KEY",
         "category": "ai_providers",
-        "description": "Atlas Cloud API Key for multi-model access. Get at https://atlascloud.ai/docs/api-keys",
+        "description": "Atlas Cloud API Key for multi-model access. Get at https://atlascloud.ai/docs/api-keys?utm_source=github&utm_medium=link&utm_campaign=AGiXT",
         "value_type": "secret",
         "default_value": "",
         "is_sensitive": True,

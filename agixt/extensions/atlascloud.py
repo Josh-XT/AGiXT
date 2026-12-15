@@ -4,7 +4,7 @@ Atlas Cloud AI Provider Extension for AGiXT
 This extension provides AI inference capabilities using the Atlas Cloud API,
 which provides access to a wide variety of AI models.
 
-Get your API key at https://atlascloud.ai/docs/api-keys
+Get your API key at https://atlascloud.ai/docs/api-keys?utm_source=github&utm_medium=link&utm_campaign=AGiXT
 
 This is an AI Provider extension - it will be automatically discovered by AGiXT's
 provider rotation system when configured with a valid API key.
@@ -64,7 +64,7 @@ class atlascloud(Extensions):
     """
     Atlas Cloud AI Provider - Access to multiple AI models through a unified API.
 
-    Get your API key at https://atlascloud.ai/docs/api-keys
+    Get your API key at https://atlascloud.ai/docs/api-keys?utm_source=github&utm_medium=link&utm_campaign=AGiXT
     """
 
     CATEGORY = "AI Provider"
