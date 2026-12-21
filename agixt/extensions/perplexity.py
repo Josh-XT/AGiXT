@@ -134,6 +134,7 @@ class perplexity(Extensions):
         return {
             "Authorization": f"Bearer {self.PERPLEXITY_API_KEY}",
             "Content-Type": "application/json",
+            "X-Pplx-Integration": "agixt",
         }
 
     async def ask_perplexity(
